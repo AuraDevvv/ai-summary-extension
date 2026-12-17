@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Summary unit tests</title>
+<style>
+  body { font: 14px "Segoe UI", system-ui, sans-serif; color: #1E0F6B; padding: 24px 32px; background: #EEF3FB; }
+  h1 { margin: 0 0 8px; }
+  #summary { font-size: 18px; font-weight: 700; }
+  ol { padding-left: 24px; }
+  li { margin: 4px 0; font-family: Consolas, monospace; }
+  .pass { color: #1a7f37; }
+  .fail { color: #8A1634; font-weight: 700; }
+  pre { white-space: pre-wrap; font-weight: 400; background: #FBE3E8; padding: 8px 12px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>AI Summary unit tests</h1>
+<p>Run with <code>tools\run-tests.ps1</code>. Opening this file directly needs Chrome started with <code>--allow-file-access-from-files</code>.</p>
+<p id="summary">Running…</p>
+<ol id="results"></ol>
+<script type="module">
+  import { run } from "./harness.js";
+  import geminiTests from "./gemini.test.js";
+  run([geminiTests]);
+</script>
+</body>
+</html>
