@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Summary: card preview</title>
+<!--
+  Shows the REAL card (content.js + card.css) without installing the extension
+  or calling Gemini. A fake chrome.runtime below feeds it sample states the same
+  way background.js does. Open this file straight from the folder in Chrome.
+  Deep links: preview.html?state=loading|result|detailed|empty|error|ratelimit
+-->
+<style>
+  :root { --indigo: #1E0F6B; --beige: #EDE3C4; --font: "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font); color: var(--indigo); min-height: 100vh;
+    background: linear-gradient(180deg, #A8C5EC 0%, #C2D7F1 38%, #E4EDF9 100%) fixed;
+  }
+  .site { max-width: 1120px; margin: 0 auto; padding: 20px 24px 160px; }
+  @media (min-width: 1300px) { .site { margin-left: max(430px, calc(50% - 560px)); margin-right: 24px; } }
+  .site-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 14px 14px 40px; border-radius: 999px;
+    background: rgba(255,255,255,.35); border: 1px solid rgba(255,255,255,.55);
+  }
+  .logo { font-weight: 600; line-height: .95; font-size: 19px; }
+  .nav-links { display: flex; gap: 44px; font-size: 18px; }
+  .nav-cta { background: var(--indigo); color: #fff; border: 0; border-radius: 999px; padding: 18px 34px; font: 700 18px var(--font); }
+  .article { max-width: 760px; margin: 64px auto 0; }
+  .article h1 { font-size: 60px; line-height: 1.05; font-weight: 500; letter-spacing: -.03em; margin: 0 0 20px; }
+  .article .lede { font-size: 24px; line-height: 1.35; margin: 0 0 40px; }
+  .article p { font-size: 18px; line-height: 1.75; margin: 0 0 22px; color: #2A1F70; }
+  .article ::selection { background: rgba(42, 23, 181, .22); }
+  .badge { display: inline-block; font-size: 14px; margin-bottom: 28px; background: var(--beige); padding: 10px 18px; border-radius: 999px; font-weight: 600; }
+  textarea { width: 100%; min-height: 90px; border-radius: 16px; border: 1.5px solid #fff; background: rgba(255,255,255,.7); padding: 14px 18px; font: 16px/1.5 var(--font); color: var(--indigo); }
+
+  /* Hostile page CSS (this mock page doesn't use these tags itself): none of it
+     may reach the card. If the card ever turns red, yellow or serif, isolation broke. */
+  aside, header, footer, h2, h3, svg { color: red !important; background: yellow !important; font-family: "Times New Roman", serif !important; }
+  ai-summary-card { outline: 4px solid red !important; }
+
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 20px; margin: 0 auto; width: max-content; max-width: calc(100vw - 24px);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 8px;
+    border-radius: 999px; background: rgba(20,10,70,.92); color: #fff; font: 600 13px var(--font);
+    box-shadow: 0 16px 40px -10px rgba(10,5,40,.6); z-index: 10;
+  }
+  .bar .tag { padding: 0 10px 0 12px; font-size: 11px; letter-spacing: .12em; opacity: .65; }
+  .bar button { border: 0; border-radius: 999px; padding: 8px 13px; cursor: pointer; background: transparent; color: rgba(255,255,255,.85); font: inherit; }
+  .bar button:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .bar .hint { padding: 0 12px; opacity: .65; font-weight: 500; }
+  .toast {
+    position: fixed; top: 24px; right: 24px; z-index: 11; padding: 12px 18px; border-radius: 999px;
+    background: var(--beige); font: 600 14px var(--font); box-shadow: 0 10px 30px -10px rgba(30,15,107,.4);
+  }
+</style>
+</head>
+<body>
+<div class="site">
+  <nav class="site-nav">
+    <div class="logo">Lumen<br>Journal</div>
+    <div class="nav-links"><span>Articles</span><span>Topics</span><span>Newsletter</span></div>
+    <button class="nav-cta" type="button">Subscribe</button>
+  </nav>
+  <article class="article">
+    <h1>Small habits,<br>big minds.</h1>
+    <p class="lede">Why a few minutes of practice every day beats a weekend of cramming.</p>
+    <div class="badge">6 min read · Learning</div>
+    <p>Most of us were taught that real learning happens in long, focused sessions. We block out an afternoon, clear the desk, and push through chapter after chapter. It feels productive, and for a few hours it even looks productive. But a growing body of research suggests that how we space our effort matters far more than how much of it we pour in at once.</p>
+    <p id="demo-para">Researchers call it the spacing effect. When you review material in short sessions spread across several days, your brain has to work a little harder to recall it each time, and that effort is exactly what makes the memory stick. Learners who study for twenty minutes a day over a week tend to remember far more a month later than learners who cram the same total time into a single evening. The crammers often feel more confident right after their session, but that confidence fades quickly along with what they learned. Spacing also leaves room for sleep, which helps the brain sort and store new information. The practical takeaway is simple: a small, consistent daily habit tends to beat an occasional marathon, especially for skills like a new language, music, or math.</p>
+    <p>Building the habit is the hard part. The trick is to make each session so small that skipping it feels silly: one page, one exercise, one short lesson. Attach it to something you already do every day, and track your streak somewhere you will see it.</p>
+    <p>Try selecting text in this box too:</p>
+    <textarea>Over weeks, those tiny sessions compound. You end up with knowledge that is easier to recall, quicker to apply, and much harder to forget.</textarea>
+  </article>
+</div>
+
+<div class="bar" id="bar">
+  <span class="tag">PREVIEW</span>
+  <button type="button" data-show="loading">Loading</button>
+  <button type="button" data-show="result">Result (short)</button>
+  <button type="button" data-show="detailed">Result (detailed)</button>
+  <button type="button" data-show="empty">No selection</button>
+  <button type="button" data-show="error">Error: no key</button>
+  <button type="button" data-show="ratelimit">Error: rate limit</button>
+  <span class="hint">Highlight text + Alt+S · sample data</span>
+</div>
+
+<script>
+  // Fake chrome.runtime: just enough for content.js. Must exist before content.js loads.
+  window.__cardListeners = [];
+  window.chrome = {
+    runtime: {
+      getURL: (path) => path,
+      onMessage: { addListener: (fn) => window.__cardListeners.push(fn) },
+      sendMessage: (msg) => {
+        setTimeout(() => window.__fromCard(msg));
+        return Promise.resolve({ ok: true });
+      }
+    }
+  };
+</script>
+<script src="content.js"></script>
+<script>
+(() => {
+  const MODEL = "gemini-3.1-flash-lite";
+  // Sample summaries written for an 11-year-old (same texts as the design prototype).
+  const SAMPLES = {
+    short: [
+      ["This text is about a learning trick called the spacing effect. It means you study a little bit each day, not all at once. Every time you practice, your brain has to work to remember. That work makes the memory stronger. People who cram (do all their studying in one long night) feel ready at first. But they forget fast. Sleep between practice days also helps your brain save what you learned. So a few minutes every day works better than one long study session."],
+      ["Studying a little every day is better than studying a lot in one night. Scientists call this the spacing effect. When you practice on different days, your brain has to try harder to remember. That helps the learning stick. Some people study for 20 minutes a day for a week. Others do all that studying in one evening. A month later, the daily group remembers much more. Sleeping between practice days helps too. The big idea is to make learning a small daily habit."],
+      ["Want to remember things better? Study a little bit every day! This text explains the spacing effect. Short practice sessions on different days make your brain work a bit harder to remember. That makes the memories last longer. Cramming (studying everything at once) can make you feel sure of yourself. But you forget it quickly. Your brain also uses sleep to sort and save new things. That is why a little practice each day beats one giant study day, especially for languages, music, and math."]
+    ],
+    detailed: [
+      [
+        "This text explains a learning trick called the spacing effect. You remember things better when you study in short sessions over several days. Each time, your brain has to work a little to remember. That effort makes the memory stick.",
+        "The text compares two groups. One group studies for 20 minutes a day for a week. The other crams (does all that studying in one evening). The crammers feel more confident at first. But a month later, the daily group remembers much more.",
+        "Sleep helps too, because your brain sorts and saves new things while you sleep. So make learning a small daily habit, especially for languages, music, or math."
+      ],
+      [
+        "Have you ever tried to learn a lot at once and then forgotten most of it? This text explains why that happens. It describes the spacing effect, which means practicing a little bit on many different days. Spreading out your practice makes your brain work harder to remember. That helps you keep what you learned.",
+        "People who cram (study everything in one go) feel ready at first. But they forget quickly. People who practice for about 20 minutes a day remember much more, even a month later. Sleep between practice days also helps your brain store new things. The main idea is that small, steady practice every day beats one long study session."
+      ]
+    ]
+  };
+  const ERRORS = {
+    error: { code: "NO_KEY", message: "No Gemini API key found. Add your key in Settings to start summarizing." },
+    ratelimit: { code: "RATE_LIMIT", message: "Gemini says you've hit a usage limit. Wait a minute, then try again." }
+  };
+
+  const countWords = (t) => (String(t).trim().match(/\S+/g) || []).length;
+  const nextIndex = { short: 0, detailed: 0 };
+  let seq = 0, timer = 0, length = "short";
+
+  // Same message shape background.js sends.
+  const emit = (msg) => window.__cardListeners.forEach((fn) => fn({ type: "ais:state", model: MODEL, ...msg }));
+
+  function sample(len) {
+    const list = SAMPLES[len];
+    return list[nextIndex[len]++ % list.length];
+  }
+
+  function result(id, text, len) {
+    const paragraphs = sample(len);
+    emit({
+      id, state: "result", paragraphs,
+      inputWords: countWords(text), outputWords: countWords(paragraphs.join(" ")),
+      seconds: (1.2 + Math.random() * 1.5).toFixed(1), truncated: false
+    });
+  }
+
+  // Like pressing Alt+S: loading, then a sample result (or stay loading if wait = Infinity).
+  function run(text, len = length, wait = 1200) {
+    clearTimeout(timer);
+    length = len;
+    const id = `run-${++seq}`;
+    emit({ id, state: "loading", input: text, inputWords: countWords(text), length: len });
+    if (wait === 0) result(id, text, len);
+    else if (wait !== Infinity) timer = setTimeout(() => result(id, text, len), wait);
+    return id;
+  }
+
+  const demoText = () => document.getElementById("demo-para").textContent;
+
+  function show(which) {
+    clearTimeout(timer);
+    if (which === "loading") run(demoText(), length, Infinity);
+    else if (which === "result") run(demoText(), "short", 0);
+    else if (which === "detailed") run(demoText(), "detailed", 0);
+    else if (which === "empty") emit({ id: `run-${++seq}`, state: "empty", shortcut: "Alt+S" });
+    else if (ERRORS[which]) {
+      const id = run(demoText(), length, Infinity);
+      emit({ id, state: "error", ...ERRORS[which] });
+    }
+  }
+
+  // Requests from the card (Regenerate / Try again / Open Settings).
+  window.__fromCard = (msg) => {
+    if (msg.type === "ais:regenerate") run(msg.text);
+    if (msg.type === "ais:openOptions") toast("In the real extension, this opens the Settings page.");
+  };
+
+  function toast(text) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = text;
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2500);
+  }
+
+  function selectedText() {
+    const el = document.activeElement;
+    if (el && el.tagName === "TEXTAREA" && el.selectionEnd > el.selectionStart) return el.value.slice(el.selectionStart, el.selectionEnd);
+    return String(window.getSelection());
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyS") {
+      e.preventDefault();
+      const text = selectedText().trim();
+      if (text) run(text);
+      else show("empty");
+    }
+  });
+
+  const bar = document.getElementById("bar");
+  bar.addEventListener("mousedown", (e) => e.preventDefault()); // keep the page selection
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-show]");
+    if (b) show(b.dataset.show);
+  });
+
+  window.addEventListener("load", () => {
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById("demo-para"));
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    const state = new URLSearchParams(location.search).get("state");
+    if (state) show(state);
+    else setTimeout(() => run(demoText()), 400);
+  });
+})();
+</script>
+</body>
+</html>
