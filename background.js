@@ -4,7 +4,7 @@
 import { summarize, countWords, SummaryError, DEFAULT_MODEL } from "./gemini.js";
 
 const COMMAND = "summarize-selection";
-const DEFAULT_TITLE = "AI Summary: summarize highlighted text (Alt+S)";
+const DEFAULT_TITLE = "Simple Summary: summarize highlighted text (Alt+S)";
 const SETTINGS_DEFAULTS = { apiKey: "", model: DEFAULT_MODEL, length: "short" };
 
 chrome.commands.onCommand.addListener((command, tab) => {
@@ -66,7 +66,7 @@ export async function runSummary(tabId, text) {
     });
   } catch (err) {
     const known = err instanceof SummaryError;
-    if (!known) console.error("AI Summary: unexpected error", err);
+    if (!known) console.error("Simple Summary: unexpected error", err);
     await sendState(tabId, {
       id,
       state: "error",
@@ -171,7 +171,7 @@ async function flagUnsupported(tabId) {
   try {
     await chrome.action.setBadgeBackgroundColor({ tabId, color: "#8A1634" });
     await chrome.action.setBadgeText({ tabId, text: "!" });
-    await chrome.action.setTitle({ tabId, title: "AI Summary can't run on this page. Chrome doesn't allow extensions here." });
+    await chrome.action.setTitle({ tabId, title: "Simple Summary can't run on this page. Chrome doesn't allow extensions here." });
     setTimeout(() => {
       chrome.action.setBadgeText({ tabId, text: "" }).catch(() => {});
       chrome.action.setTitle({ tabId, title: DEFAULT_TITLE }).catch(() => {});

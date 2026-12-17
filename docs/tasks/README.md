@@ -11,7 +11,7 @@ The extension is built in 7 tasks. Each one has its own PRD (product requirement
 | 05 | Settings page | [05-settings-page.md](05-settings-page.md) | 01, 02 | Done |
 | 06 | Design preview page | [06-design-preview-page.md](06-design-preview-page.md) | 04 | Done |
 | 07 | README and end-to-end testing | [07-readme-and-e2e-testing.md](07-readme-and-e2e-testing.md) | 01–06 | Done (manual checklist needs your API key) |
-| 08 | Rebrand to Simple Summary + new icon | [08-rebrand-and-icon.md](08-rebrand-and-icon.md) | 01–07 | To do |
+| 08 | Rebrand to Simple Summary + new icon | [08-rebrand-and-icon.md](08-rebrand-and-icon.md) | 01–07 | Done |
 | 09 | Privacy notice in the extension | [09-privacy-disclosure.md](09-privacy-disclosure.md) | 05, 08 | To do |
 | 10 | Privacy policy + project page | [10-privacy-policy-site.md](10-privacy-policy-site.md) | 08, 09 | To do |
 | 11 | Store package (zip) | [11-store-package.md](11-store-package.md) | 08 | To do |

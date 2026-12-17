@@ -1,4 +1,4 @@
-// AI Summary card: the panel on the left of the page.
+// Simple Summary card: the panel on the left of the page.
 // background.js injects this file when you press Alt+S and then sends it
 // "ais:state" messages (loading / result / empty / error).
 // The card lives in a closed Shadow DOM so page CSS can't change it, and it never
@@ -23,7 +23,7 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const ICONS = {
-    spark: { size: 18, fill: "#fff", shapes: [["path", { d: "M12 2c.4 4.9 2.6 8.1 10 10-7.4 1.9-9.6 5.1-10 10-.4-4.9-2.6-8.1-10-10 7.4-1.9 9.6-5.1 10-10z" }]] },
+    logo: { size: 34, fill: "#fff", shapes: [["rect", { x: 7, y: 5, width: 10, height: 14, rx: 2.2 }], ["path", { d: "M9.6 9h4.8M9.6 12h4.8M9.6 15h2.6", fill: "none", stroke: "#2A17B5", "stroke-width": 1.6, "stroke-linecap": "round" }]] },
     close: { size: 18, stroke: 1.6, shapes: [["path", { d: "M5 5l14 14M19 5L5 19" }]] },
     copy: { size: 16, stroke: 2, shapes: [["rect", { x: 9, y: 9, width: 12, height: 12, rx: 3 }], ["path", { d: "M5 15V6a3 3 0 0 1 3-3h9" }]] },
     regen: { size: 16, stroke: 2, shapes: [["path", { d: "M21 12a9 9 0 1 1-2.6-6.4" }], ["path", { d: "M21 3v6h-6" }]] },
@@ -73,10 +73,10 @@
   const meta = h("div", { class: "meta" });
   const actions = h("div", { class: "actions" });
   const footModel = h("b");
-  const card = h("aside", { class: "card", role: "dialog", "aria-label": "AI Summary", "aria-hidden": "true" }, [
+  const card = h("aside", { class: "card", role: "dialog", "aria-label": "Simple Summary", "aria-hidden": "true" }, [
     h("header", { class: "head" }, [
-      h("div", { class: "spark" }, icon("spark")),
-      h("h2", { class: "title", text: "AI Summary" }),
+      h("div", { class: "logo" }, icon("logo")),
+      h("h2", { class: "title", text: "Simple Summary" }),
       h("button", { class: "close", type: "button", "aria-label": "Close summary (Esc)", onclick: close }, icon("close"))
     ]),
     h("div", { class: "divider" }),
@@ -183,7 +183,7 @@
       });
       content = ["Highlight some text first, then press ", caps, "."];
     } else {
-      content = "Highlight some text first, then click the AI Summary button in the toolbar.";
+      content = "Highlight some text first, then click the Simple Summary button in the toolbar.";
     }
     body.append(message("", "select", "Nothing selected", content));
     actions.append(button("Got it", "outline", null, close));
@@ -242,7 +242,7 @@
   // The extension was reloaded or updated, so this old card can't reach it any more.
   function disconnected() {
     state.id = null;
-    render({ state: "error", code: "DISCONNECTED", message: "AI Summary was updated or reloaded. Refresh this page, then try again." });
+    render({ state: "error", code: "DISCONNECTED", message: "Simple Summary was updated or reloaded. Refresh this page, then try again." });
     open();
   }
 
