@@ -1,0 +1,45 @@
+:root {
+  --indigo: #1E0F6B; --indigo-2: #2A17B5; --muted: rgba(30, 15, 107, .62); --beige: #EDE3C4;
+  --font: "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh; font-family: var(--font); color: var(--indigo); line-height: 1.6; font-size: 16px;
+  background: linear-gradient(180deg, #A8C5EC 0%, #C2D7F1 38%, #E4EDF9 100%) fixed;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+.panel {
+  background: linear-gradient(160deg, rgba(230, 239, 251, .95), rgba(199, 218, 242, .95));
+  border: 1px solid rgba(255, 255, 255, .85); border-radius: 28px; padding: 34px 36px;
+  box-shadow: 0 28px 60px -14px rgba(30, 15, 107, .28);
+}
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.logo {
+  width: 48px; height: 48px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--indigo), var(--indigo-2));
+  box-shadow: 0 6px 14px -6px rgba(42, 23, 181, .7);
+}
+h1 { font-size: 32px; line-height: 1.2; margin: 0; letter-spacing: -.02em; }
+h2 { font-size: 20px; margin: 30px 0 8px; letter-spacing: -.01em; }
+p, li { margin: 6px 0; }
+ul, ol { padding-left: 22px; }
+a { color: var(--indigo-2); font-weight: 600; }
+.lead { font-size: 19px; margin: 18px 0 4px; }
+.muted { color: var(--muted); font-size: 14px; }
+.box { background: rgba(237, 227, 196, .75); border: 1px solid rgba(255, 255, 255, .8); border-radius: 20px; padding: 14px 20px; margin: 18px 0; }
+.btn {
+  display: inline-flex; align-items: center; height: 46px; padding: 0 24px; border-radius: 999px;
+  font-weight: 600; text-decoration: none; color: #fff; margin: 10px 10px 0 0;
+  background: linear-gradient(135deg, var(--indigo), var(--indigo-2)); box-shadow: 0 10px 20px -8px rgba(42, 23, 181, .6);
+}
+.btn.outline { color: var(--indigo); background: rgba(255, 255, 255, .6); border: 1.5px solid #fff; box-shadow: none; }
+kbd { font: 700 14px var(--font); padding: 3px 10px; border-radius: 9px; background: #fff; border: 1px solid rgba(30, 15, 107, .14); border-bottom-width: 3px; }
+footer { text-align: center; margin-top: 26px; }
+@media (max-width: 560px) {
+  .wrap { padding: 18px 12px 40px; }
+  .panel { padding: 24px 20px; border-radius: 22px; }
+  h1 { font-size: 26px; }
+}

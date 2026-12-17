@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Simple Summary</title>
+<meta name="description" content="How the Simple Summary Chrome extension handles your data.">
+<link rel="icon" href="assets/icon32.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<main class="panel">
+  <a class="brand" href="./">
+    <span class="logo" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="#fff"><rect x="7" y="5" width="10" height="14" rx="2.2"/><path d="M9.6 9h4.8M9.6 12h4.8M9.6 15h2.6" fill="none" stroke="#2A17B5" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+    <h1>Privacy policy</h1>
+  </a>
+  <p class="muted">Simple Summary (Chrome extension) · Last updated: December 17, 2026</p>
+
+  <div class="box">
+    <b>In short:</b> the extension sends only the text you highlight, only when you ask for a summary, and only to Google Gemini, using your own API key. The developer never receives your text, your key or anything else.
+  </div>
+
+  <h2>What the extension handles</h2>
+  <ul>
+    <li><b>The text you highlight</b> on a web page (or in a text box), when you ask for a summary.</li>
+    <li><b>Your Gemini API key</b>, which you paste into Settings.</li>
+    <li><b>Your settings:</b> the model name and the summary length.</li>
+  </ul>
+
+  <h2>When and where it is sent</h2>
+  <ul>
+    <li>The highlighted text is sent <b>only</b> when you press the shortcut (Alt+S by default), click the Simple Summary toolbar button, or click <b>Regenerate</b> or <b>Try again</b> on the summary card.</li>
+    <li>It is sent over HTTPS <b>directly to Google's Gemini API</b> (<code>generativelanguage.googleapis.com</code>) together with your API key, so Google can write the summary. There is no other server in between.</li>
+    <li>When you click <b>Test key</b> in Settings, a short test message ("Reply with the single word OK.") is sent to the same API with your key.</li>
+    <li>Your API key and settings are stored with Chrome's <code>chrome.storage.local</code>, on your computer only. They are not synced to your Google account and not sent anywhere except the key to Gemini, as described above.</li>
+  </ul>
+
+  <h2>What the extension does not do</h2>
+  <ul>
+    <li>It does not collect, store or send any data to the developer.</li>
+    <li>It has no analytics, tracking, ads or accounts.</li>
+    <li>It does not sell or share data with anyone. The only other party is Google, and only for the summary you asked for.</li>
+    <li>It does not read pages by itself. It uses Chrome's <code>activeTab</code> permission, which only gives access to a tab when you press the shortcut or click the button on it.</li>
+    <li>It does not run code from the internet. All its code is inside the extension package.</li>
+  </ul>
+
+  <h2>Google's use of your text</h2>
+  <p>What Google does with the text is covered by Google's own terms, because you use your own Gemini API key:</p>
+  <ul>
+    <li>With a <b>free</b> (unpaid) key, Google may use what you send to improve its products. Don't summarize passwords or private, medical or work information with a free key.</li>
+    <li>With a <b>paid</b> key (billing turned on), Google says it doesn't use your content to improve its products.</li>
+  </ul>
+  <p>See the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API Additional Terms of Service</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</p>
+
+  <h2>Deleting your data</h2>
+  <p>To delete your API key, clear the key field in Settings and click <b>Save settings</b>, or remove the extension: Chrome then deletes everything it stored. Summaries are not saved anywhere; they disappear when you close the card. To delete a Gemini API key itself, go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>.</p>
+
+  <h2>Children</h2>
+  <p>Summaries are written in simple language, but the extension needs a Google account and a Gemini API key, so it is meant to be set up by an adult or a teen who can agree to Google's terms.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date. The full history is on GitHub.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or problems: open an issue at <a href="https://github.com/AuraDevvv/ai-summary-extension/issues" target="_blank" rel="noopener noreferrer">github.com/AuraDevvv/ai-summary-extension/issues</a>.</p>
+</main>
+<footer class="muted">Google and Gemini are trademarks of Google LLC. Simple Summary is not made by or affiliated with Google.</footer>
+</div>
+</body>
+</html>
