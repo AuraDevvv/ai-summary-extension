@@ -51,4 +51,26 @@ Automated browser tests that drive the real extension (Chrome no longer allows l
 - [ ] Checklist items 1–13 checked by you in real Chrome. Results go in this file under "Test results".
 
 ## Test results
-_Not run yet._
+
+### Automated (2026-12-17)
+- **Unit tests: 43/43 pass** (`tools\run-tests.ps1`, headless Chrome):
+  - 14 Gemini client tests
+  - 17 background-flow tests against a fake Chrome API
+  - 12 card tests
+- **Real Gemini endpoint:** a request with a fake key returned HTTP 400 "API key not valid", which `gemini.js` maps to `BAD_KEY`. This confirms the URL, header and body format.
+- **Card design:** `preview.html` screenshots of all 6 states match the prototype. The deliberately hostile page CSS didn't change the card.
+- **Settings page:** a scripted run with fake storage and a fake Gemini passed every step:
+  - Empty key → "Enter an API key first".
+  - Spinner while testing.
+  - Bad key → "not accepted".
+  - Good key → "Key works ✓ … Click Save settings to keep it".
+  - Save normalizes `models/` and stores the length.
+  - The eye toggle and the Change shortcut button work.
+- **Real extension load:** in headless Microsoft Edge (Chrome no longer allows `--load-extension`):
+  - The manifest was accepted.
+  - Permissions were granted exactly as requested: `activeTab`, `storage`, `scripting`, and the Gemini host.
+  - **Alt+S was assigned**.
+  - The real Settings page rendered with the default model and Alt+S read from `chrome.commands`.
+
+### Manual checklist (needs you, in real Chrome with a real key)
+Items 1–13 above. They need a real keypress and your API key, so they haven't been run yet.

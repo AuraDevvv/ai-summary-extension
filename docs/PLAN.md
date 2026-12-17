@@ -10,7 +10,7 @@
    - A second tab showing the **Settings page** design (API key with show/hide, model field, length setting, Save / Test key).
 3. **Stop for your feedback** on the design. After you approve it, the next step is the PRDs per task (below), then the implementation.
 
-**Status (2026-12-17):** plan saved ✓ · prototype built ✓ · summaries changed to an **11-year-old reading level** ✓ (see "Summary style") · waiting for design approval.
+**Status (2026-12-17):** plan saved ✓ · prototype approved ✓ · 7 task PRDs written ✓ · all 7 tasks built ✓ · 43/43 unit tests pass ✓ · loads in a Chromium browser with Alt+S assigned ✓ · next: the manual end-to-end checklist in real Chrome with your Gemini key (`docs/tasks/07-readme-and-e2e-testing.md`).
 
 ### Later step (after the design is approved): one PRD per task
 Files to write in `C:\Users\hp\github_git\ai-summary-extension\docs\`:
