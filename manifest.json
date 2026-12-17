@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "AI Summary",
+  "version": "1.0.0",
+  "description": "Highlight text, press Alt+S, and get a short Gemini summary that an 11-year-old can understand.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "AI Summary: summarize highlighted text (Alt+S)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "commands": {
+    "summarize-selection": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Summarize the highlighted text"
+    }
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://generativelanguage.googleapis.com/*"],
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["card.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
