@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Summary: store images</title>
+<!--
+  Renders one Chrome Web Store image at its exact size, chosen with ?scene=:
+    shot1 … shot5  1280×800 screenshots (a caption + a real screenshot from raw/)
+    tile           440×280 small promo tile
+    marquee        1400×560 marquee promo tile
+  tools/make-store-images.ps1 captures raw/*.png first, then screenshots this page.
+-->
+<style>
+  :root { --indigo:#1E0F6B; --indigo-2:#2A17B5; --beige:#EDE3C4; --font:"Segoe UI", Inter, system-ui, sans-serif; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; overflow:hidden; }
+  body { font-family:var(--font); color:var(--indigo); -webkit-font-smoothing:antialiased;
+         background:linear-gradient(180deg,#9FBEEA 0%,#C2D7F1 55%,#E4EDF9 100%); }
+  .logo { border-radius:50%; display:grid; place-items:center; flex:none;
+          background:linear-gradient(135deg,var(--indigo),var(--indigo-2)); box-shadow:0 8px 20px -8px rgba(42,23,181,.7); }
+
+  /* Screenshots: 1280×800 */
+  .shot { width:1280px; height:800px; position:relative; }
+  .shot .cap { position:absolute; top:34px; left:0; right:0; text-align:center; }
+  .shot h1 { margin:0; font-size:42px; letter-spacing:-.02em; line-height:1.15; }
+  .shot p { margin:8px 0 0; font-size:21px; color:rgba(30,15,107,.72); }
+  .shot .frame { position:absolute; left:104px; top:168px; width:1072px; height:670px; border-radius:20px; overflow:hidden;
+                 border:1px solid rgba(255,255,255,.9); box-shadow:0 30px 70px -20px rgba(30,15,107,.45); }
+  .shot .frame img { width:100%; display:block; }
+  .shot kbd { font:700 32px var(--font); padding:0 14px; border-radius:12px; background:#fff; border:1px solid rgba(30,15,107,.14); border-bottom-width:4px; }
+
+  /* Small promo tile: 440×280 */
+  .tile { width:440px; height:280px; display:flex; flex-direction:column; justify-content:center; padding:0 38px; gap:14px; }
+  .tile .row { display:flex; align-items:center; gap:16px; }
+  .tile b { font-size:36px; letter-spacing:-.02em; line-height:1.05; }
+  .tile span { font-size:21px; color:rgba(30,15,107,.78); }
+  .tile .pill { align-self:flex-start; font-size:15px; font-weight:700; padding:6px 14px; border-radius:999px; background:var(--beige); }
+
+  /* Marquee: 1400×560 */
+  .marquee { width:1400px; height:560px; position:relative; }
+  .marquee .text { position:absolute; left:90px; top:0; bottom:0; width:560px; display:flex; flex-direction:column; justify-content:center; gap:18px; }
+  .marquee .row { display:flex; align-items:center; gap:18px; }
+  .marquee b { font-size:52px; letter-spacing:-.02em; }
+  .marquee .line { font-size:28px; line-height:1.35; }
+  .marquee .pill { align-self:flex-start; font-size:18px; font-weight:700; padding:8px 18px; border-radius:999px; background:var(--beige); }
+  .marquee .frame { position:absolute; left:700px; top:60px; width:760px; height:475px; border-radius:20px; overflow:hidden;
+                    border:1px solid rgba(255,255,255,.9); box-shadow:0 30px 70px -20px rgba(30,15,107,.45); }
+  .marquee .frame img { width:100%; display:block; }
+</style>
+</head>
+<body>
+<script>
+const LOGO = (px) => `<span class="logo" style="width:${px}px;height:${px}px"><svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="#fff"><rect x="7" y="5" width="10" height="14" rx="2.2"/><path d="M9.6 9h4.8M9.6 12h4.8M9.6 15h2.6" fill="none" stroke="#2A17B5" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
+const SHOTS = {
+  shot1: ["Highlight text, press <kbd>Alt</kbd> + <kbd>S</kbd>", "Get a short summary that an 11-year-old can understand.", "raw/result.png"],
+  shot2: ["Want more? Choose Detailed", "2–3 short paragraphs, still in plain, everyday words.", "raw/detailed.png"],
+  shot3: ["Use your own free Gemini key", "It stays in your browser. You can see exactly what is sent.", "raw/settings.png"],
+  shot4: ["Right next to what you're reading", "The card slides in on the left. Press Esc to close it.", "raw/loading.png"],
+  shot5: ["Friendly help at every step", "Forgot to highlight something? It shows you what to do.", "raw/empty.png"]
+};
+const scene = new URLSearchParams(location.search).get("scene") || "shot1";
+let html;
+if (SHOTS[scene]) {
+  const [title, sub, img] = SHOTS[scene];
+  html = `<div class="shot"><div class="cap"><h1>${title}</h1><p>${sub}</p></div><div class="frame"><img src="${img}" alt=""></div></div>`;
+} else if (scene === "tile") {
+  html = `<div class="tile"><div class="row">${LOGO(68)}<b>Simple<br>Summary</b></div><span>Summaries anyone can read</span><span class="pill">Highlight + Alt+S</span></div>`;
+} else {
+  html = `<div class="marquee"><div class="text"><div class="row">${LOGO(84)}<b>Simple Summary</b></div>
+    <div class="line">Highlight any text, press Alt+S, and get a summary an 11-year-old can understand.</div>
+    <span class="pill">Uses your own free Gemini key</span></div>
+    <div class="frame"><img src="raw/result.png" alt=""></div></div>`;
+}
+document.body.innerHTML = html;
+</script>
+</body>
+</html>

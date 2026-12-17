@@ -9,6 +9,7 @@
   or calling Gemini. A fake chrome.runtime below feeds it sample states the same
   way background.js does. Open this file straight from the folder in Chrome.
   Deep links: preview.html?state=loading|result|detailed|empty|error|ratelimit
+  Add &bare to hide the preview bar (used for the store screenshots).
 -->
 <style>
   :root { --indigo: #1E0F6B; --beige: #EDE3C4; --font: "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif; }
@@ -217,7 +218,9 @@
     const sel = window.getSelection();
     sel.removeAllRanges();
     sel.addRange(range);
-    const state = new URLSearchParams(location.search).get("state");
+    const params = new URLSearchParams(location.search);
+    if (params.has("bare")) document.getElementById("bar").style.display = "none";
+    const state = params.get("state");
     if (state) show(state);
     else setTimeout(() => run(demoText()), 400);
   });

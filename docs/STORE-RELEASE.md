@@ -7,7 +7,7 @@
 
 The extension already works this way. This phase makes it ready for the store.
 
-**Status (2026-12-17):** plan saved ✓ · icon chosen: **Option A, page** ✓ · PRDs 08–13 written ✓ · building 08–12.
+**Status (2026-12-17):** plan saved ✓ · icon chosen: **Option A, page** ✓ · PRDs 08–13 written ✓ · tasks 08–12 built ✓ · next: task 13 (commit email, go public, Pages, then you register and submit).
 
 ## Decisions made
 | Topic | Decision |
