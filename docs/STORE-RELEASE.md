@@ -7,7 +7,7 @@
 
 The extension already works this way. This phase makes it ready for the store.
 
-**Status (2026-12-17):** plan saved ✓ · icon chosen: **Option A, page** ✓ · PRDs 08–13 written ✓ · tasks 08–12 built ✓ · next: task 13 (commit email, go public, Pages, then you register and submit).
+**Status (2026-12-17):** plan saved ✓ · icon chosen: **Option A, page** ✓ · PRDs 08–13 written ✓ · tasks 08–12 built ✓ · commit email switched to noreply, repo public, Pages live ✓ · next: you register as a developer and submit (task 13 steps 3–5).
 
 ## Decisions made
 | Topic | Decision |

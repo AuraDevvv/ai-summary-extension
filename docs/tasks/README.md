@@ -16,7 +16,7 @@ The extension is built in 7 tasks. Each one has its own PRD (product requirement
 | 10 | Privacy policy + project page | [10-privacy-policy-site.md](10-privacy-policy-site.md) | 08, 09 | Done (goes online in 13) |
 | 11 | Store package (zip) | [11-store-package.md](11-store-package.md) | 08 | Done |
 | 12 | Store listing assets | [12-store-listing-assets.md](12-store-listing-assets.md) | 08, 09 | Done |
-| 13 | Go public + submit | [13-go-public-and-submit.md](13-go-public-and-submit.md) | 08–12 | To do (needs you) |
+| 13 | Go public + submit | [13-go-public-and-submit.md](13-go-public-and-submit.md) | 08–12 | Steps 1–2 done (email, public, Pages); 3–5 need you |
 
 **Build order:** 01 → 02 → 03 and 04 (either order) → 05 → 06 → 07. Phase 2 (Chrome Web Store, see [`../STORE-RELEASE.md`](../STORE-RELEASE.md)): 08 → 09 → 10 → 11 → 12 → 13.
 
