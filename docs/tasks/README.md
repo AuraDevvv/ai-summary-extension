@@ -14,7 +14,7 @@ The extension is built in 7 tasks. Each one has its own PRD (product requirement
 | 08 | Rebrand to Simple Summary + new icon | [08-rebrand-and-icon.md](08-rebrand-and-icon.md) | 01–07 | Done |
 | 09 | Privacy notice in the extension | [09-privacy-disclosure.md](09-privacy-disclosure.md) | 05, 08 | Done |
 | 10 | Privacy policy + project page | [10-privacy-policy-site.md](10-privacy-policy-site.md) | 08, 09 | Done (goes online in 13) |
-| 11 | Store package (zip) | [11-store-package.md](11-store-package.md) | 08 | To do |
+| 11 | Store package (zip) | [11-store-package.md](11-store-package.md) | 08 | Done |
 | 12 | Store listing assets | [12-store-listing-assets.md](12-store-listing-assets.md) | 08, 09 | To do |
 | 13 | Go public + submit | [13-go-public-and-submit.md](13-go-public-and-submit.md) | 08–12 | To do (needs you) |
 
