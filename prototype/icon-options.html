@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Summary: icon options</title>
+<style>
+  :root { --indigo:#1E0F6B; --indigo-2:#2A17B5; --beige:#EDE3C4; --muted:rgba(30,15,107,.6);
+          --font:"Segoe UI", Inter, system-ui, sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:var(--font); color:var(--indigo);
+         background:linear-gradient(180deg,#A8C5EC 0%,#C2D7F1 40%,#E4EDF9 100%) fixed; min-height:100vh; }
+  header { text-align:center; padding:34px 20px 8px; }
+  h1 { margin:0 0 6px; font-size:30px; letter-spacing:-.02em; }
+  header p { margin:0; color:var(--muted); font-size:15px; }
+  .grid { display:grid; grid-template-columns:repeat(3, minmax(0, 340px)); gap:22px; justify-content:center; padding:26px 20px 60px; }
+  .opt { position:relative; text-align:left; cursor:pointer; font:inherit; color:inherit;
+         background:linear-gradient(160deg,rgba(230,239,251,.95),rgba(199,218,242,.95));
+         border:2px solid rgba(255,255,255,.9); border-radius:26px; padding:22px 22px 20px;
+         box-shadow:0 20px 44px -16px rgba(30,15,107,.3); transition:transform .15s, border-color .15s, box-shadow .15s; }
+  .opt:hover { transform:translateY(-2px); }
+  .opt[aria-pressed="true"] { border-color:var(--indigo-2); box-shadow:0 0 0 4px rgba(42,23,181,.18), 0 20px 44px -16px rgba(30,15,107,.4); }
+  .tag { position:absolute; top:16px; right:16px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--beige); }
+  .opt[aria-pressed="true"] .tag { background:var(--indigo); color:#fff; }
+  .opt h2 { margin:0 0 2px; font-size:19px; }
+  .opt .idea { margin:0 0 16px; color:var(--muted); font-size:13.5px; min-height:2.9em; }
+  .hero { display:grid; place-items:center; height:150px; border-radius:18px; margin-bottom:14px;
+          background-color:#fff;
+          background-image:linear-gradient(45deg,#EEF2FA 25%,transparent 25%),linear-gradient(-45deg,#EEF2FA 25%,transparent 25%),
+                           linear-gradient(45deg,transparent 75%,#EEF2FA 75%),linear-gradient(-45deg,transparent 75%,#EEF2FA 75%);
+          background-size:16px 16px; background-position:0 0,0 8px,8px -8px,-8px 0; }
+  .label { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
+  .sizes { display:flex; align-items:flex-end; gap:18px; }
+  .sizes figure { margin:0; text-align:center; font-size:11px; color:var(--muted); }
+  .sizes figure svg { display:block; margin:0 auto 4px; }
+  .toolbar { display:flex; align-items:center; gap:10px; height:36px; padding:0 12px; border-radius:10px; font-size:12px; }
+  .toolbar .url { flex:1; height:24px; border-radius:12px; padding:0 10px; display:flex; align-items:center; overflow:hidden; white-space:nowrap; }
+  .toolbar .ph { width:16px; height:16px; border-radius:4px; flex:none; }
+  .toolbar.light { background:#DEE3EA; } .toolbar.light .url { background:#fff; color:#555; } .toolbar.light .ph { background:#9AA0A6; }
+  .toolbar.dark { background:#35363A; margin-top:6px; } .toolbar.dark .url { background:#202124; color:#bbb; } .toolbar.dark .ph { background:#80868B; }
+  .toolbar svg { flex:none; }
+  .cardhead { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px;
+              background:linear-gradient(160deg,#E6EFFB,#C7DAF2); border:1px solid #fff; }
+  .cardhead b { font-size:17px; flex:1; }
+  .cardhead .x { font-size:18px; opacity:.7; }
+  footer { text-align:center; padding:0 20px 40px; color:var(--muted); font-size:14px; }
+  footer strong { color:var(--indigo); }
+  @media (max-width:1100px) { .grid { grid-template-columns:minmax(0,420px); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pick an icon for Simple Summary</h1>
+  <p>Same light blue + indigo style, no sparkle (too close to Google's Gemini logo). Click one to compare.</p>
+</header>
+
+<main class="grid" id="grid"></main>
+<footer id="choice">Click an option to select it.</footer>
+
+<script>
+// Each icon is drawn on a 24×24 grid inside an indigo gradient circle.
+const OPTIONS = [
+  { id:"A", name:"Page", idea:"A short page: “here's the whole thing, made small.”",
+    art:`<rect x="7" y="5" width="10" height="14" rx="2.2" fill="#fff"/>
+         <path d="M9.6 9h4.8M9.6 12h4.8M9.6 15h2.6" stroke="#2A17B5" stroke-width="1.6" stroke-linecap="round"/>` },
+  { id:"B", name:"Speech bubble", idea:"Someone explaining it to you in plain words.",
+    art:`<path d="M8 6h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4.6L8 19.2V16a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#fff"/>
+         <path d="M8.6 9.8h6.8M8.6 12.6h4.2" stroke="#2A17B5" stroke-width="1.6" stroke-linecap="round"/>` },
+  { id:"C", name:"Shrinking lines", idea:"Long text getting shorter; the beige line is the summary.",
+    art:`<path d="M6.6 8h10.8M6.6 12h7.6" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
+         <path d="M6.6 16h4.2" stroke="#EDE3C4" stroke-width="2.3" stroke-linecap="round"/>` }
+];
+
+let uid = 0;
+function icon(opt, size) {
+  const g = "g" + (uid++);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+    <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E0F6B"/><stop offset="1" stop-color="#2A17B5"/></linearGradient></defs>
+    <circle cx="12" cy="12" r="12" fill="url(#${g})"/>${opt.art}</svg>`;
+}
+
+const grid = document.getElementById("grid");
+for (const o of OPTIONS) {
+  const el = document.createElement("button");
+  el.className = "opt"; el.type = "button"; el.dataset.id = o.id; el.setAttribute("aria-pressed", "false");
+  el.innerHTML = `
+    <span class="tag">Option ${o.id}</span>
+    <h2>${o.name}</h2><p class="idea">${o.idea}</p>
+    <div class="hero">${icon(o, 96)}</div>
+    <div class="label">Sizes Chrome uses</div>
+    <div class="sizes">
+      <figure>${icon(o, 48)}48</figure><figure>${icon(o, 32)}32</figure><figure>${icon(o, 16)}16</figure>
+    </div>
+    <div class="label">Toolbar (light and dark)</div>
+    <div class="toolbar light"><span class="url">example.com/article</span><span class="ph"></span>${icon(o, 16)}<span class="ph"></span></div>
+    <div class="toolbar dark"><span class="url">example.com/article</span><span class="ph"></span>${icon(o, 16)}<span class="ph"></span></div>
+    <div class="label">Card header</div>
+    <div class="cardhead">${icon(o, 34)}<b>Simple Summary</b><span class="x">✕</span></div>`;
+  el.addEventListener("click", () => select(o.id));
+  grid.appendChild(el);
+}
+
+function select(id) {
+  for (const b of grid.children) b.setAttribute("aria-pressed", String(b.dataset.id === id));
+  const o = OPTIONS.find((x) => x.id === id);
+  document.getElementById("choice").innerHTML = `Selected: <strong>Option ${o.id}: ${o.name}</strong>. Tell Claude which one you want.`;
+}
+const pre = new URLSearchParams(location.search).get("pick");
+if (pre) select(pre.toUpperCase());
+</script>
+</body>
+</html>

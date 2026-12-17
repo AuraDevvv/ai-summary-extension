@@ -12,6 +12,8 @@
 
 **Status (2026-12-17):** plan saved ✓ · prototype approved ✓ · 7 task PRDs written ✓ · all 7 tasks built ✓ · 43/43 unit tests pass ✓ · loads in a Chromium browser with Alt+S assigned ✓ · next: the manual end-to-end checklist in real Chrome with your Gemini key (`docs/tasks/07-readme-and-e2e-testing.md`).
 
+**Phase 2 (Chrome Web Store release as "Simple Summary"):** see [`STORE-RELEASE.md`](STORE-RELEASE.md). Waiting for the icon choice.
+
 ### Later step (after the design is approved): one PRD per task
 Files to write in `C:\Users\hp\github_git\ai-summary-extension\docs\`:
 - `PLAN.md`: this whole plan (context, design mockup, file list, verification).
