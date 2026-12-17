@@ -7,7 +7,7 @@
 
 The extension already works this way. This phase makes it ready for the store.
 
-**Status (2026-12-17):** plan saved ✓ · icon options prototype built (`prototype/icon-options.html`) · **waiting for your icon choice** → then one PRD per task → build.
+**Status (2026-12-17):** plan saved ✓ · icon chosen: **Option A, page** ✓ · PRDs 08–13 written ✓ · building 08–12.
 
 ## Decisions made
 | Topic | Decision |
