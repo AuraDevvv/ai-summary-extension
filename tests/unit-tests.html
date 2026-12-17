@@ -22,7 +22,8 @@
 <script type="module">
   import { run } from "./harness.js";
   import geminiTests from "./gemini.test.js";
-  run([geminiTests]);
+  import backgroundTests from "./background.test.js";
+  run([geminiTests, backgroundTests]);
 </script>
 </body>
 </html>
