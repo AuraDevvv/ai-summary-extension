@@ -1,0 +1,19 @@
+# Chrome extension packaging: never commit the private signing key
+*.pem
+*.crx
+*.zip
+
+# Secrets
+.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependencies / build output (if added later)
+node_modules/
+dist/

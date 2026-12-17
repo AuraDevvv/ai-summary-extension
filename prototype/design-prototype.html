@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Summary: Design Prototype</title>
+<style>
+  /* =========================================================
+     DESIGN TOKENS (from the reference screenshot)
+     ========================================================= */
+  :root {
+    --indigo: #1E0F6B;
+    --indigo-2: #2A17B5;
+    --indigo-soft: rgba(30, 15, 107, .08);
+    --indigo-line: rgba(30, 15, 107, .12);
+    --indigo-muted: rgba(30, 15, 107, .58);
+    --page-blue: #C7DAF2;
+    --card-top: rgba(230, 239, 251, .94);
+    --card-bottom: rgba(199, 218, 242, .94);
+    --beige: #EDE3C4;
+    --white-glass: rgba(255, 255, 255, .6);
+    --err-bg: #FBE3E8;
+    --err-text: #8A1634;
+    --font: "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--indigo);
+    min-height: 100vh;
+    background: linear-gradient(180deg, #A8C5EC 0%, #C2D7F1 38%, #E4EDF9 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+
+  /* =========================================================
+     MOCK WEB PAGE (stands in for "any website")
+     ========================================================= */
+  .site { max-width: 1120px; margin: 0 auto; padding: 20px 24px 160px; }
+  .site-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 14px 14px 40px; border-radius: 999px;
+    background: rgba(255, 255, 255, .35); border: 1px solid rgba(255, 255, 255, .55);
+  }
+  .logo { font-weight: 600; line-height: .95; font-size: 19px; letter-spacing: -.02em; }
+  .nav-links { display: flex; gap: 44px; font-size: 18px; }
+  .nav-links span { cursor: default; }
+  .nav-cta {
+    background: var(--indigo); color: #fff; border: 0; border-radius: 999px;
+    padding: 18px 34px; font: 700 18px var(--font);
+  }
+  .article { max-width: 760px; margin: 64px auto 0; }
+  .article h1 { font-size: 60px; line-height: 1.05; font-weight: 500; letter-spacing: -.03em; margin: 0 0 20px; }
+  .article .lede { font-size: 24px; line-height: 1.35; margin: 0 0 40px; opacity: .9; }
+  .article p { font-size: 18px; line-height: 1.75; margin: 0 0 22px; color: #2A1F70; }
+  .article ::selection { background: rgba(42, 23, 181, .22); }
+  .byline { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 28px;
+    background: var(--beige); padding: 10px 18px; border-radius: 999px; font-weight: 600; }
+
+  /* =========================================================
+     SUMMARY CARD (this is the extension UI)
+     ========================================================= */
+  .ais-card {
+    position: fixed; top: 24px; left: 24px; z-index: 2147483647;
+    width: 380px; max-height: 75vh;
+    display: flex; flex-direction: column;
+    font-family: var(--font); color: var(--indigo);
+    background: linear-gradient(160deg, var(--card-top) 0%, var(--card-bottom) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, .85);
+    border-radius: 28px;
+    box-shadow: 0 28px 60px -14px rgba(30, 15, 107, .38), 0 2px 8px rgba(30, 15, 107, .08);
+    transform: translateX(calc(-100% - 40px)); opacity: 0;
+    transition: transform .42s cubic-bezier(.2, .9, .25, 1.08), opacity .3s ease;
+  }
+  .ais-card.open { transform: translateX(0); opacity: 1; }
+
+  .ais-head { display: flex; align-items: center; gap: 12px; padding: 20px 18px 16px 22px; }
+  .ais-spark {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-2));
+    box-shadow: 0 6px 14px -6px rgba(42, 23, 181, .7);
+  }
+  .ais-title { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 0; flex: 1; }
+  .ais-close {
+    width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent;
+    display: grid; place-items: center; cursor: pointer; color: var(--indigo);
+    transition: background .15s;
+  }
+  .ais-close:hover { background: var(--indigo-soft); }
+  .ais-divider { height: 1px; background: var(--indigo-line); margin: 0 22px; }
+
+  .ais-body { padding: 18px 22px 4px; overflow-y: auto; overscroll-behavior: contain; }
+  /* When the summary is longer than the card, fade the bottom edge to hint "scroll for more" */
+  .ais-body.fade-bottom {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  }
+  /* Stats pill row: pinned under the scrolling text, never scrolls away */
+  .ais-meta { padding: 14px 22px 0; flex: none; }
+  .ais-meta:empty { display: none; }
+  .ais-body::-webkit-scrollbar { width: 8px; }
+  .ais-body::-webkit-scrollbar-thumb { background: rgba(30, 15, 107, .18); border-radius: 8px; }
+  .ais-text p { font-size: 15px; line-height: 1.65; margin: 0 0 12px; }
+  .ais-text p:last-child { margin-bottom: 0; }
+  .ais-text.fade-in { animation: aisFade .35s ease both; }
+
+  .ais-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0; padding: 8px 14px; border-radius: 999px;
+    background: var(--beige); font-size: 13px; font-weight: 600; color: var(--indigo);
+  }
+  .ais-pill .arrow { opacity: .6; }
+
+  .ais-actions { display: flex; gap: 10px; padding: 16px 22px 14px; flex-wrap: wrap; flex: none; }
+  .ais-btn {
+    height: 44px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 600 15px var(--font); white-space: nowrap;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease, opacity .15s;
+  }
+  .ais-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .ais-btn:active:not(:disabled) { transform: translateY(0); }
+  .ais-btn:disabled { opacity: .45; cursor: default; }
+  .ais-btn-primary {
+    border: 0; color: #fff;
+    background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-2) 100%);
+    box-shadow: 0 10px 20px -8px rgba(42, 23, 181, .6);
+  }
+  .ais-btn-primary:hover:not(:disabled) { box-shadow: 0 14px 24px -8px rgba(42, 23, 181, .7); }
+  .ais-btn-outline {
+    color: var(--indigo); background: var(--white-glass);
+    border: 1.5px solid #fff;
+  }
+  .ais-btn-outline:hover:not(:disabled) { background: rgba(255, 255, 255, .85); }
+  .ais-btn:focus-visible, .ais-close:focus-visible { outline: 2px solid var(--indigo-2); outline-offset: 2px; }
+
+  .ais-foot {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 0 22px 18px; font-size: 12px; color: var(--indigo-muted);
+  }
+  .ais-foot code { font-family: inherit; font-weight: 600; }
+
+  /* Loading skeleton */
+  .ais-skel { display: grid; gap: 11px; padding-top: 2px; }
+  .ais-skel span {
+    display: block; height: 12px; border-radius: 6px;
+    background: linear-gradient(90deg, rgba(30,15,107,.07) 25%, rgba(30,15,107,.17) 37%, rgba(30,15,107,.07) 63%);
+    background-size: 400% 100%;
+    animation: aisShimmer 1.4s ease infinite;
+  }
+  .ais-dots::after { content: "…"; display: inline-block; width: 1.2em; animation: aisDots 1.2s steps(4) infinite; overflow: hidden; vertical-align: bottom; }
+
+  /* Empty / error message blocks */
+  .ais-msg { display: flex; gap: 14px; align-items: flex-start; }
+  .ais-msg-icon {
+    width: 40px; height: 40px; border-radius: 14px; flex: none;
+    display: grid; place-items: center; background: rgba(255, 255, 255, .7);
+  }
+  .ais-msg.err .ais-msg-icon { background: var(--err-bg); color: var(--err-text); }
+  .ais-msg h3 { margin: 2px 0 6px; font-size: 16px; font-weight: 700; }
+  .ais-msg p { margin: 0; font-size: 14.5px; line-height: 1.6; }
+  .kbd {
+    display: inline-block; padding: 1px 8px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+    background: #fff; border: 1px solid var(--indigo-line); border-bottom-width: 2.5px;
+  }
+
+  @keyframes aisShimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  @keyframes aisDots { 0% { width: 0; } 100% { width: 1.2em; } }
+  @keyframes aisFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* =========================================================
+     SETTINGS PAGE (options.html design)
+     ========================================================= */
+  .settings-wrap { min-height: 100vh; display: grid; place-items: start center; padding: 56px 20px 160px; }
+  .settings {
+    width: 100%; max-width: 560px; padding: 34px 34px 30px;
+    background: linear-gradient(160deg, var(--card-top), var(--card-bottom));
+    border: 1px solid rgba(255, 255, 255, .85); border-radius: 28px;
+    box-shadow: 0 28px 60px -14px rgba(30, 15, 107, .3);
+  }
+  .settings-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .settings-head .ais-spark { width: 44px; height: 44px; }
+  .settings h1 { font-size: 28px; margin: 0; letter-spacing: -.02em; }
+  .settings .sub { margin: 0 0 26px; color: var(--indigo-muted); font-size: 15px; }
+  .field { margin-bottom: 22px; }
+  .field label, .field .label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+  .help { font-size: 13px; color: var(--indigo-muted); margin-top: 8px; }
+  .help a { color: var(--indigo-2); font-weight: 600; }
+  .input-wrap { position: relative; }
+  .input {
+    width: 100%; height: 50px; padding: 0 20px; border-radius: 999px;
+    border: 1.5px solid #fff; background: rgba(255, 255, 255, .7);
+    font: 500 15px var(--font); color: var(--indigo); outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .input::placeholder { color: rgba(30, 15, 107, .4); }
+  .input:focus { border-color: var(--indigo-2); box-shadow: 0 0 0 4px rgba(42, 23, 181, .12); }
+  .input.has-btn { padding-right: 56px; }
+  .eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent;
+    display: grid; place-items: center; cursor: pointer; color: var(--indigo);
+  }
+  .eye:hover { background: var(--indigo-soft); }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    background: rgba(255, 255, 255, .55); border: 1.5px solid #fff; border-radius: 999px;
+  }
+  .seg button {
+    border: 0; border-radius: 999px; padding: 10px 12px; cursor: pointer;
+    background: transparent; color: var(--indigo); font: 600 14px var(--font); line-height: 1.25;
+  }
+  .seg button small { display: block; font-weight: 500; font-size: 12px; opacity: .7; }
+  .seg button.active {
+    color: #fff; background: linear-gradient(135deg, var(--indigo), var(--indigo-2));
+    box-shadow: 0 8px 16px -8px rgba(42, 23, 181, .6);
+  }
+  .shortcut-row { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .shortcut-row .kbd { font-size: 15px; padding: 6px 14px; border-radius: 12px; }
+  .settings-actions { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .status {
+    margin-top: 18px; padding: 11px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px; animation: aisFade .3s ease both;
+  }
+  .status.ok { background: var(--beige); color: var(--indigo); }
+  .status.bad { background: var(--err-bg); color: var(--err-text); }
+  .spin {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .7s linear infinite;
+  }
+  .ais-btn-outline .spin { border-color: rgba(30,15,107,.2); border-top-color: var(--indigo); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* =========================================================
+     PROTOTYPE CONTROLS (not part of the extension)
+     ========================================================= */
+  .proto-bar {
+    position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 20px; z-index: 2147483646;
+    width: max-content; max-width: calc(100vw - 24px);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+    padding: 8px; border-radius: 999px;
+    background: rgba(20, 10, 70, .92); color: #fff; font: 600 13px var(--font);
+    box-shadow: 0 16px 40px -10px rgba(10, 5, 40, .6);
+  }
+  .proto-tag { padding: 0 10px 0 12px; font-size: 11px; letter-spacing: .12em; opacity: .65; }
+  .proto-group { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  .proto-bar button {
+    border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    background: transparent; color: rgba(255,255,255,.8); font: inherit;
+  }
+  .proto-bar button:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .proto-bar button.active { background: #fff; color: var(--indigo); }
+  .proto-hint { padding: 0 12px; opacity: .65; font-weight: 500; }
+
+  /* Prototype only: on wide screens nudge the fake site right so the card doesn't hide its logo */
+  @media (min-width: 1300px) {
+    .site { margin-left: max(430px, calc(50% - 560px)); margin-right: 24px; }
+  }
+  @media (max-width: 520px) {
+    .ais-card { width: calc(100vw - 32px); left: 16px; top: 16px; }
+    .nav-links { display: none; }
+    .article h1 { font-size: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= VIEW 1: any web page + summary card ======================= -->
+<section id="view-card">
+  <div class="site">
+    <nav class="site-nav">
+      <div class="logo">Lumen<br>Journal</div>
+      <div class="nav-links"><span>Articles</span><span>Topics</span><span>Newsletter</span></div>
+      <button class="nav-cta" type="button">Subscribe</button>
+    </nav>
+
+    <article class="article">
+      <h1>Small habits,<br>big minds.</h1>
+      <p class="lede">Why a few minutes of practice every day beats a weekend of cramming.</p>
+      <div class="byline">6 min read · Learning</div>
+
+      <p>Most of us were taught that real learning happens in long, focused sessions. We block out an afternoon, clear the desk, and push through chapter after chapter. It feels productive, and for a few hours it even looks productive. But a growing body of research suggests that how we space our effort matters far more than how much of it we pour in at once.</p>
+
+      <p id="demo-para">Researchers call it the spacing effect. When you review material in short sessions spread across several days, your brain has to work a little harder to recall it each time, and that effort is exactly what makes the memory stick. Learners who study for twenty minutes a day over a week tend to remember far more a month later than learners who cram the same total time into a single evening. The crammers often feel more confident right after their session, but that confidence fades quickly along with what they learned. Spacing also leaves room for sleep, which helps the brain sort and store new information. The practical takeaway is simple: a small, consistent daily habit tends to beat an occasional marathon, especially for skills like a new language, music, or math.</p>
+
+      <p>Building the habit is the hard part. The trick is to make each session so small that skipping it feels silly: one page, one exercise, one short lesson. Attach it to something you already do every day, like your morning coffee or the commute home, and track your streak somewhere you will see it.</p>
+
+      <p>Over weeks, those tiny sessions compound. You end up with knowledge that is easier to recall, quicker to apply, and much harder to forget. The marathon session still has its place, but as a bonus rather than the foundation.</p>
+    </article>
+  </div>
+
+  <!-- THE EXTENSION CARD -->
+  <aside class="ais-card" id="card" role="dialog" aria-label="AI Summary" aria-hidden="true">
+    <header class="ais-head">
+      <div class="ais-spark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c.4 4.9 2.6 8.1 10 10-7.4 1.9-9.6 5.1-10 10-.4-4.9-2.6-8.1-10-10 7.4-1.9 9.6-5.1 10-10z"/></svg>
+      </div>
+      <h2 class="ais-title">AI Summary</h2>
+      <button class="ais-close" id="btn-close" type="button" aria-label="Close summary (Esc)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </header>
+    <div class="ais-divider"></div>
+    <div class="ais-body" id="card-body" aria-live="polite"></div>
+    <div class="ais-meta" id="card-meta"></div>
+    <div class="ais-actions" id="card-actions"></div>
+    <footer class="ais-foot">
+      <span>Gemini · <code id="foot-model">gemini-3.1-flash-lite</code></span>
+      <span>Esc to close</span>
+    </footer>
+  </aside>
+</section>
+
+<!-- ======================= VIEW 2: settings page ======================= -->
+<section id="view-settings" hidden>
+  <div class="settings-wrap">
+    <main class="settings">
+      <div class="settings-head">
+        <div class="ais-spark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c.4 4.9 2.6 8.1 10 10-7.4 1.9-9.6 5.1-10 10-.4-4.9-2.6-8.1-10-10 7.4-1.9 9.6-5.1 10-10z"/></svg>
+        </div>
+        <h1>AI Summary</h1>
+      </div>
+      <p class="sub">Settings. Your key is stored only in this browser.</p>
+
+      <div class="field">
+        <label for="api-key">Gemini API key</label>
+        <div class="input-wrap">
+          <input class="input has-btn" id="api-key" type="password" placeholder="Paste your key (AIza…)" autocomplete="off" spellcheck="false">
+          <button class="eye" id="btn-eye" type="button" aria-label="Show key">
+            <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="help">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></div>
+      </div>
+
+      <div class="field">
+        <label for="model">Model</label>
+        <input class="input" id="model" type="text" value="gemini-3.1-flash-lite" spellcheck="false">
+        <div class="help">Any Gemini model name works, e.g. <b>gemini-3.5-flash</b></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Summary length</span>
+        <div class="seg" role="radiogroup" aria-label="Summary length">
+          <button type="button" role="radio" data-len="short" class="active" aria-checked="true">Short<small>1 paragraph</small></button>
+          <button type="button" role="radio" data-len="detailed" aria-checked="false">Detailed<small>2–3 paragraphs</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">Keyboard shortcut</span>
+        <div class="shortcut-row"><span class="kbd">Alt</span>+<span class="kbd">S</span></div>
+        <div class="help">Change it at <b>chrome://extensions/shortcuts</b></div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="ais-btn ais-btn-primary" id="btn-save" type="button">Save settings</button>
+        <button class="ais-btn ais-btn-outline" id="btn-test" type="button">Test key</button>
+      </div>
+      <div id="settings-status"></div>
+    </main>
+  </div>
+</section>
+
+<!-- ======================= PROTOTYPE CONTROLS ======================= -->
+<div class="proto-bar" id="proto-bar">
+  <span class="proto-tag">PROTOTYPE</span>
+  <div class="proto-group">
+    <button type="button" data-view="card" class="active">Summary card</button>
+    <button type="button" data-view="settings">Settings page</button>
+  </div>
+  <div class="proto-group" id="state-group">
+    <button type="button" data-state="loading">Loading</button>
+    <button type="button" data-state="result">Result</button>
+    <button type="button" data-state="empty">No selection</button>
+    <button type="button" data-state="error">Error</button>
+  </div>
+  <span class="proto-hint">Highlight text + Alt+S · sample data</span>
+</div>
+
+<script>
+(() => {
+  // ---------- sample data (the real extension gets this from Gemini) ----------
+  // Written the way the real summaries will be: for an 11-year-old reader
+  // (short sentences, everyday words, hard words explained in brackets).
+  const SAMPLES = {
+    short: [
+      ["This text is about a learning trick called the spacing effect. It means you study a little bit each day, not all at once. Every time you practice, your brain has to work to remember. That work makes the memory stronger. People who cram (do all their studying in one long night) feel ready at first. But they forget fast. Sleep between practice days also helps your brain save what you learned. So a few minutes every day works better than one long study session."],
+      ["Studying a little every day is better than studying a lot in one night. Scientists call this the spacing effect. When you practice on different days, your brain has to try harder to remember. That helps the learning stick. Some people study for 20 minutes a day for a week. Others do all that studying in one evening. A month later, the daily group remembers much more. Sleeping between practice days helps too. The big idea is to make learning a small daily habit."],
+      ["Want to remember things better? Study a little bit every day! This text explains the spacing effect. Short practice sessions on different days make your brain work a bit harder to remember. That makes the memories last longer. Cramming (studying everything at once) can make you feel sure of yourself. But you forget it quickly. Your brain also uses sleep to sort and save new things. That is why a little practice each day beats one giant study day, especially for languages, music, and math."]
+    ],
+    detailed: [
+      [
+        "This text explains a learning trick called the spacing effect. You remember things better when you study in short sessions over several days. Each time, your brain has to work a little to remember. That effort makes the memory stick.",
+        "The text compares two groups. One group studies for 20 minutes a day for a week. The other crams (does all that studying in one evening). The crammers feel more confident at first. But a month later, the daily group remembers much more.",
+        "Sleep helps too, because your brain sorts and saves new things while you sleep. So make learning a small daily habit, especially for languages, music, or math."
+      ],
+      [
+        "Have you ever tried to learn a lot at once and then forgotten most of it? This text explains why that happens. It describes the spacing effect, which means practicing a little bit on many different days. Spreading out your practice makes your brain work harder to remember. That helps you keep what you learned.",
+        "People who cram (study everything in one go) feel ready at first. But they forget quickly. People who practice for about 20 minutes a day remember much more, even a month later. Sleep between practice days also helps your brain store new things. The main idea is that small, steady practice every day beats one long study session."
+      ]
+    ]
+  };
+
+  // ---------- elements ----------
+  const $ = (s) => document.querySelector(s);
+  const card = $("#card"), body = $("#card-body"), meta = $("#card-meta"), actions = $("#card-actions");
+  const viewCard = $("#view-card"), viewSettings = $("#view-settings");
+  const stateGroup = $("#state-group");
+
+  // ---------- app state ----------
+  const app = {
+    state: "loading",
+    length: "short",
+    model: "gemini-3.1-flash-lite",
+    inputWords: 0,
+    sampleIdx: { short: 0, detailed: 0 },
+    current: null,
+    timer: null
+  };
+
+  const words = (t) => (t.trim().match(/\S+/g) || []).length;
+
+  // ---------- small DOM helpers (textContent only, same rule as the real extension) ----------
+  function el(tag, props = {}, children = []) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "html") n.innerHTML = v; // only used for our own static SVG icons
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    children.forEach((c) => c && n.append(c));
+    return n;
+  }
+  const btn = (label, kind, onclick, { icon, ...attrs } = {}) =>
+    el("button", { class: `ais-btn ais-btn-${kind}`, type: "button", ...(onclick ? { onclick } : {}), ...attrs }, [
+      icon ? el("span", { html: icon, "aria-hidden": "true", style: "display:inline-flex" }) : null,
+      el("span", { text: label })
+    ]);
+
+  const ICON_COPY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V6a3 3 0 0 1 3-3h9"/></svg>';
+  const ICON_REGEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>';
+  const ICON_SELECT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17 4v16" stroke-dasharray="2 3"/></svg>';
+  const ICON_ALERT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
+
+  // ---------- render each state ----------
+  function render(state) {
+    app.state = state;
+    body.replaceChildren();
+    meta.replaceChildren();
+    actions.replaceChildren();
+    body.scrollTop = 0;
+    stateGroup.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.state === state));
+    $("#foot-model").textContent = app.model;
+
+    if (state === "loading") {
+      const lines = app.length === "detailed" ? [100, 96, 98, 90, 100, 94, 58] : [100, 94, 97, 62];
+      body.append(
+        el("div", { class: "ais-skel", "aria-label": "Summarizing" }, lines.map((w) => el("span", { style: `width:${w}%` })))
+      );
+      meta.append(el("div", { class: "ais-pill" }, [el("span", { class: "ais-dots", text: "Summarizing" })]));
+      actions.append(
+        btn("Copy", "primary", null, { disabled: "", icon: ICON_COPY }),
+        btn("Regenerate", "outline", null, { disabled: "", icon: ICON_REGEN })
+      );
+    }
+
+    if (state === "result") {
+      if (!app.current) pickSample();
+      const { paras, secs } = app.current;
+      const outWords = words(paras.join(" "));
+      body.append(el("div", { class: "ais-text fade-in" }, paras.map((p) => el("p", { text: p }))));
+      meta.append(el("div", { class: "ais-pill" }, [
+        el("span", { text: `${app.inputWords} words` }),
+        el("span", { class: "arrow", text: "→" }),
+        el("span", { text: `${outWords} words · ${secs}s` })
+      ]));
+      const copyBtn = btn("Copy", "primary", () => copy(paras.join("\n\n"), copyBtn), { icon: ICON_COPY });
+      actions.append(copyBtn, btn("Regenerate", "outline", regenerate, { icon: ICON_REGEN }));
+    }
+
+    if (state === "empty") {
+      body.append(el("div", { class: "ais-msg" }, [
+        el("div", { class: "ais-msg-icon", html: ICON_SELECT }),
+        el("div", {}, [
+          el("h3", { text: "Nothing selected" }),
+          el("p", {}, [
+            document.createTextNode("Highlight some text first, then press "),
+            el("span", { style: "white-space:nowrap" }, [
+              el("span", { class: "kbd", text: "Alt" }), document.createTextNode(" + "),
+              el("span", { class: "kbd", text: "S" })
+            ])
+          ])
+        ])
+      ]));
+      actions.append(btn("Got it", "outline", closeCard));
+    }
+
+    if (state === "error") {
+      body.append(el("div", { class: "ais-msg err" }, [
+        el("div", { class: "ais-msg-icon", html: ICON_ALERT }),
+        el("div", {}, [
+          el("h3", { text: "Couldn't summarize" }),
+          el("p", { text: "No Gemini API key found. Add your key in Settings to start summarizing." })
+        ])
+      ]));
+      actions.append(
+        btn("Open Settings", "primary", () => { showView("settings"); $("#api-key").focus(); }),
+        btn("Try again", "outline", () => runSummary(false))
+      );
+    }
+    requestAnimationFrame(updateFade);
+  }
+
+  // Fade the bottom of the text only while there is more to scroll
+  function updateFade() {
+    const overflow = body.scrollHeight - body.clientHeight > 2;
+    const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 2;
+    body.classList.toggle("fade-bottom", overflow && !atEnd);
+  }
+  body.addEventListener("scroll", updateFade, { passive: true });
+  window.addEventListener("resize", updateFade);
+
+  function pickSample() {
+    const list = SAMPLES[app.length];
+    const i = app.sampleIdx[app.length] % list.length;
+    app.sampleIdx[app.length]++;
+    app.current = { paras: list[i], secs: (1.4 + Math.random() * 1.6).toFixed(1) };
+  }
+
+  // ---------- open / close ----------
+  function openCard() {
+    card.classList.add("open");
+    card.setAttribute("aria-hidden", "false");
+  }
+  function closeCard() {
+    clearTimeout(app.timer);
+    card.classList.remove("open");
+    card.setAttribute("aria-hidden", "true");
+  }
+
+  // Simulates: Alt+S → loading → Gemini result
+  function runSummary(useSelection = true) {
+    clearTimeout(app.timer);
+    if (useSelection) {
+      const sel = window.getSelection().toString().trim();
+      if (!sel) { render("empty"); openCard(); return; }
+      app.inputWords = words(sel);
+    }
+    app.current = null;
+    render("loading");
+    openCard();
+    app.timer = setTimeout(() => { pickSample(); render("result"); }, 1300);
+  }
+
+  function regenerate() { runSummary(false); }
+
+  async function copy(text, button) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const t = el("textarea", { style: "position:fixed;opacity:0" }); t.value = text;
+      document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    const label = button.querySelector("span:last-child");
+    label.textContent = "Copied ✓";
+    setTimeout(() => { label.textContent = "Copy"; }, 1500);
+  }
+
+  // ---------- keyboard ----------
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyS") {
+      e.preventDefault();
+      if (!viewSettings.hidden) showView("card");
+      runSummary(true);
+    } else if (e.key === "Escape" && card.classList.contains("open")) {
+      closeCard();
+    }
+  });
+  $("#btn-close").addEventListener("click", closeCard);
+
+  // ---------- prototype bar ----------
+  const bar = $("#proto-bar");
+  bar.addEventListener("mousedown", (e) => e.preventDefault()); // keep the page selection alive
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.view) showView(b.dataset.view);
+    if (b.dataset.state) {
+      clearTimeout(app.timer);
+      if (b.dataset.state === "result") pickSample();
+      render(b.dataset.state);
+      openCard();
+    }
+  });
+
+  function showView(v) {
+    viewCard.hidden = v !== "card";
+    viewSettings.hidden = v !== "settings";
+    stateGroup.hidden = v !== "card";
+    bar.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- settings page behaviour (simulated) ----------
+  const keyInput = $("#api-key"), modelInput = $("#model"), status = $("#settings-status");
+  const EYE_OPEN = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+  const EYE_OFF = '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.7-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+  $("#btn-eye").addEventListener("click", () => {
+    const show = keyInput.type === "password";
+    keyInput.type = show ? "text" : "password";
+    $("#eye-icon").innerHTML = show ? EYE_OFF : EYE_OPEN;
+    $("#btn-eye").setAttribute("aria-label", show ? "Hide key" : "Show key");
+  });
+
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".seg button").forEach((x) => {
+      x.classList.toggle("active", x === b);
+      x.setAttribute("aria-checked", String(x === b));
+    });
+  }));
+
+  function setStatus(kind, text) {
+    status.replaceChildren(el("div", { class: `status ${kind}`, text }));
+  }
+
+  $("#btn-save").addEventListener("click", () => {
+    app.model = modelInput.value.trim() || "gemini-3.1-flash-lite";
+    app.length = document.querySelector(".seg button.active").dataset.len;
+    setStatus("ok", "Settings saved ✓");
+  });
+
+  $("#btn-test").addEventListener("click", (e) => {
+    const b = e.currentTarget;
+    if (!keyInput.value.trim()) { setStatus("bad", "Enter an API key first"); keyInput.focus(); return; }
+    b.disabled = true;
+    b.replaceChildren(el("span", { class: "spin" }), el("span", { text: "Testing…" }));
+    setTimeout(() => {
+      b.disabled = false;
+      b.replaceChildren(el("span", { text: "Test key" }));
+      const ok = keyInput.value.trim().startsWith("AIza");
+      if (ok) setStatus("ok", `Key works ✓ ${modelInput.value.trim() || "gemini-3.1-flash-lite"} responded`);
+      else setStatus("bad", "Key rejected (403). Check that you copied the whole key.");
+    }, 1100);
+  });
+
+  // ---------- first load: pre-select a paragraph and play the flow once ----------
+  window.addEventListener("load", () => {
+    const r = document.createRange();
+    r.selectNodeContents($("#demo-para"));
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    app.inputWords = words(s.toString());
+
+    // Optional deep links: ?view=settings  or  ?state=loading|result|empty|error  (+ &length=detailed)
+    const q = new URLSearchParams(location.search);
+    if (q.get("length") === "detailed") {
+      document.querySelector('.seg [data-len="detailed"]').click();
+      app.length = "detailed";
+    }
+    if (q.get("view") === "settings") return showView("settings");
+    if (q.get("state")) { if (q.get("state") === "result") pickSample(); render(q.get("state")); openCard(); return; }
+    setTimeout(() => runSummary(true), 450);
+  });
+})();
+</script>
+</body>
+</html>
